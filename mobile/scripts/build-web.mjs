@@ -68,6 +68,7 @@ await mkdir(outputDir, { recursive: true });
 await writeFile(path.join(outputDir, "index.html"), html);
 await cp(path.join(mobileDir, "native-bridge.js"), path.join(outputDir, "native-bridge.js"));
 await cp(path.join(mobileDir, "native.css"), path.join(outputDir, "native.css"));
+await cp(path.join(projectDir, "sem-worker.js"), path.join(outputDir, "sem-worker.js"));
 
 const requiredAssets = ["fonts", "models", "vendor"];
 for (const asset of requiredAssets) {
@@ -82,8 +83,7 @@ for (const asset of requiredAssets) {
 
 await writeFile(path.join(outputDir, "native-asset-manifest.json"), JSON.stringify({
   guideData: bundleHash,
-  builtAt: new Date().toISOString(),
-  assetRoot
+  builtAt: new Date().toISOString()
 }, null, 2));
 
 console.log(`Built native guide bundle at ${outputDir}`);

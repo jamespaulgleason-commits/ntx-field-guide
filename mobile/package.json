@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "icons": "node scripts/generate-icons.mjs",
     "build:web": "node scripts/build-web.mjs",
     "sync": "npm run build:web && node scripts/run-cap.cjs sync",
     "add:android": "node scripts/run-cap.cjs add android",
@@ -22,6 +23,7 @@
     "@capacitor/android": "8.5.1",
     "@capacitor/cli": "8.5.1",
     "@capacitor/ios": "8.5.1",
+    "sharp": "0.35.4",
     "typescript": "^7.0.2"
   }
 }
