@@ -1,0 +1,11 @@
+/* Applied only to the packaged app. */
+html[data-platform="native"] body {
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+}
+
+/* Keep the fixed Settings control above the iPhone home indicator. */
+@media (max-width: 640px) {
+  html[data-platform="native"] .header-actions {
+    bottom: env(safe-area-inset-bottom);
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "leo-field-guide-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "sync": "npm run build:web && node scripts/run-cap.cjs sync",
+    "add:android": "node scripts/run-cap.cjs add android",
+    "add:ios": "node scripts/run-cap.cjs add ios",
+    "open:android": "node scripts/run-cap.cjs open android",
+    "open:ios": "node scripts/run-cap.cjs open ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "8.1.1",
+    "@capacitor/core": "8.5.1",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/preferences": "8.0.1",
+    "@capacitor/status-bar": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.5.1",
+    "@capacitor/cli": "8.5.1",
+    "@capacitor/ios": "8.5.1",
+    "typescript": "^7.0.2"
+  }
+}

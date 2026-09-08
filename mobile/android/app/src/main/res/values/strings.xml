@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LEO Field Guide</string>
+    <string name="title_activity_main">LEO Field Guide</string>
+    <string name="package_name">com.leofieldguide.app</string>
+    <string name="custom_url_scheme">com.leofieldguide.app</string>
+</resources>
