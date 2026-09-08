@@ -17,16 +17,16 @@ const CIRCUITS = [
 /* ================= CALL TYPE TAXONOMY ================= */
 const CALL_TYPES = [
   { id:"traffic",   label:"Traffic Stop",                  hint:"Stops, occupants, duration, pretext" },
-  { id:"terry",     label:"Pedestrian / Terry Stop",       hint:"Suspicious person, stop & frisk" },
-  { id:"domestic",  label:"Domestic Disturbance",          hint:"Entries, co-occupant consent" },
+  { id:"terry",     label:"Terry Stop",       hint:"Suspicious person, stop & frisk" },
+  { id:"domestic",  label:"Domestic",          hint:"Entries, co-occupant consent" },
   { id:"uof",       label:"Use of Force",                  hint:"Deadly & less-lethal force" },
   { id:"pursuit",   label:"Pursuit",                       hint:"Vehicle & foot pursuits" },
   { id:"flee",      label:"Fleeing Suspect",               hint:"Flight, hot pursuit into homes" },
   { id:"consent",   label:"Consent Search",                hint:"Voluntariness, authority, scope" },
-  { id:"entry",     label:"Warrantless Home Entry",        hint:"Exigency, emergency aid" },
+  { id:"entry",     label:"Home Entry",        hint:"Exigency, emergency aid" },
   { id:"welfare",   label:"Welfare Check",                 hint:"Community caretaking, emergency aid" },
-  { id:"arrest",    label:"Arrest / Search Incident",      hint:"SITA, vehicle searches" },
-  { id:"interrog",  label:"Custodial Interrogation",       hint:"Miranda, custody, questioning" },
+  { id:"arrest",    label:"Arrest Search",      hint:"SITA, vehicle searches" },
+  { id:"interrog",  label:"Interrogation",       hint:"Miranda, custody, questioning" },
   { id:"digital",   label:"Digital Evidence",              hint:"Phones, location data" },
 ];
 

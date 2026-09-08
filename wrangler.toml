@@ -1,0 +1,24 @@
+# wrangler.toml — Texas Peace Officer Field Guide
+#
+# This file configures Wrangler (Cloudflare's CLI) to deploy to the EXISTING
+# "north-texas-field-guide" Pages project and binds the D1 database so
+# functions/*.js can query it via env.DB.
+#
+# IMPORTANT: `name` must exactly match the existing Cloudflare Pages project
+# name so this deploys to it in place, rather than creating a new project.
+
+name = "north-texas-field-guide"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-08-21"
+compatibility_flags = ["nodejs_compat"]
+
+# --- D1 database binding -----------------------------------------------
+# database_id below is a PLACEHOLDER. After running `wrangler d1 create
+# ntxfieldguide-auth` (Batch B, step 2), replace REPLACE_WITH_DATABASE_ID
+# with the real id Wrangler prints out. Do not guess this value.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ntxfieldguide-auth"
+database_id = "01235000-06dd-4b9f-ac7d-10393c47b1ea"
+migrations_dir = "migrations"

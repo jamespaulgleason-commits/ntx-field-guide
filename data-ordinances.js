@@ -3,17 +3,17 @@ const LIVE_JURISDICTIONS = ["Frisco, TX", "Prosper, TX", "Little Elm, TX"];
 const ORDINANCE_CATS = [
   { id:"animal",        label:"Animal Control",           hint:"At-large, dangerous animal, rabies, nuisance" },
   { id:"alarms",        label:"Alarm Systems",            hint:"False alarms, unlawful activation" },
-  { id:"alcohol",       label:"Alcoholic Beverages",      hint:"Late-hours sales" },
-  { id:"smoking",       label:"Smoking & Vapor Products", hint:"Public smoking, illegal smoking material" },
+  { id:"alcohol",       label:"Alcohol",      hint:"Late-hours sales" },
+  { id:"smoking",       label:"Smoking/Vapor", hint:"Public smoking, illegal smoking material" },
   { id:"firearms",      label:"Firearms",                 hint:"City buildings, discharge in city limits" },
-  { id:"noise",         label:"Noise & Nuisance",         hint:"Disturbance standards, exemptions" },
-  { id:"sexoffender",   label:"Sex Offender Residency",   hint:"1,000-ft restriction near children's premises" },
+  { id:"noise",         label:"Noise/Nuisance",         hint:"Disturbance standards, exemptions" },
+  { id:"sexoffender",   label:"Sex Offender",   hint:"1,000-ft restriction near children's premises" },
   { id:"publicconduct", label:"Public Conduct",           hint:"Public urination, electioneering, subpoenas, adult-material display" },
-  { id:"solicitation",  label:"Solicitation & Peddlers",  hint:"Right-of-way & vehicle solicitation, handbills, no-solicit cards, ticket scalping" },
-  { id:"catalytic",     label:"Catalytic Converters",     hint:"Possession outside a metal recycler" },
-  { id:"parks",         label:"Parks & Public Spaces",    hint:"Hours, fires, firearms/alcohol in parks" },
-  { id:"parking",       label:"Parking & Local Traffic",  hint:"Scooters, truck routes, traffic officers" },
-  { id:"general",       label:"General Provisions",       hint:"Code-wide penalty, culpable mental state, definitions" },
+  { id:"solicitation",  label:"Solicitation",  hint:"Right-of-way & vehicle solicitation, handbills, no-solicit cards, ticket scalping" },
+  { id:"catalytic",     label:"Catalytic Theft",     hint:"Possession outside a metal recycler" },
+  { id:"parks",         label:"Parks",    hint:"Hours, fires, firearms/alcohol in parks" },
+  { id:"parking",       label:"Parking/Traffic",  hint:"Scooters, truck routes, traffic officers" },
+  { id:"general",       label:"General Rules",       hint:"Code-wide penalty, culpable mental state, definitions" },
 ];
 
 const ORDINANCES = [

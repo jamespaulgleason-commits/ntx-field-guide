@@ -1,13 +1,13 @@
 const ARREST_CATS = [
-  { id:"inview",       label:"Offense in your view",           hint:"Committed in your presence" },
-  { id:"info",         label:"Reported / developed on scene",  hint:"Not committed in your presence" },
-  { id:"fv",           label:"Family violence & orders",       hint:"FV assault, EPOs, 911 interference" },
-  { id:"escape",       label:"Felony + escape risk",           hint:"No time for a warrant" },
-  { id:"entry",        label:"Entering a residence",           hint:"Thresholds and doorways" },
-  { id:"jurisdiction", label:"Outside your jurisdiction",      hint:"Out of city, county, or state" },
+  { id:"inview",       label:"In your view",           hint:"Committed in your presence" },
+  { id:"info",         label:"Called to scene",  hint:"Not committed in your presence" },
+  { id:"fv",           label:"Family violence",       hint:"FV assault, EPOs, 911 interference" },
+  { id:"escape",       label:"Felony + flight",           hint:"No time for a warrant" },
+  { id:"entry",        label:"Into a residence",           hint:"Thresholds and doorways" },
+  { id:"jurisdiction", label:"Out of jurisdiction",      hint:"Out of city, county, or state" },
   { id:"intox",        label:"Intoxication calls",             hint:"PI, DWI aftermath, diversion" },
-  { id:"mh",           label:"Mental health & disability",     hint:"Emergency detention, IDD release" },
-  { id:"weapons",      label:"Disarming & weapons",            hint:"Officer safety authority" },
+  { id:"mh",           label:"Mental health",     hint:"Emergency detention, IDD release" },
+  { id:"weapons",      label:"Disarming",            hint:"Officer safety authority" },
   { id:"post",         label:"After the arrest",               hint:"Magistration, cite & release" },
 ];
 

@@ -27,7 +27,7 @@ shell for markup/logic), then rebuild.
 """
 import sys, os, argparse, shutil, hashlib, subprocess, datetime
 
-BLOCKS = ["cases", "statutes", "arrest", "doctrines", "ordinances", "training", "embeddings"]
+BLOCKS = ["cases", "statutes", "arrest", "doctrines", "billofrights", "ordinances", "training", "embeddings"]
 BUILD_MARKER = "__BUILD_ID__"
 
 

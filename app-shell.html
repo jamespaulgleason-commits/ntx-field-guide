@@ -613,7 +613,12 @@
     max-height:calc(100vh - var(--bar-h, 0px) - 24px);
     max-height:calc(100dvh - var(--bar-h, 0px) - 24px);
     overflow-y:auto;
-    overscroll-behavior:contain;
+    /* Deliberately NOT overscroll-behavior:contain. Containment traps the
+       wheel inside this panel: reach the bottom of the filter list and the
+       page refuses to move, so an officer has to drag the pointer off the
+       sidebar before the results will scroll. Default chaining hands the
+       scroll back to the page once the panel is exhausted, which is what
+       every other sidebar on the web does and what people expect. */
   }
   .cs-head{
     padding:14px 16px 12px;
@@ -637,7 +642,10 @@
     padding:2px;
   }
   .cs-clear:hover,.cs-clear:focus-visible{color:var(--navy)}
-  .cs-section{padding:14px 16px;border-bottom:1px solid var(--rule)}
+  /* 8px, not the original 14px. Three sections stack in the filter panel, so
+     each pixel trimmed here is three pixels of height — and that height is what
+     buys the row-gap between the category checkboxes below. */
+  .cs-section{padding:8px 16px;border-bottom:1px solid var(--rule)}
   /* Tighten the call sheet's own chrome so the filter list itself gets the room.
      Five sections x 8px of reclaimed padding is 40px — which is the difference
      between State Codes (the densest tab, 27 categories) fitting or not. */
@@ -674,7 +682,11 @@
     display:flex;
     align-items:center;
     gap:9px;
-    padding:5px 4px;
+    /* 4px here, with the real separation coming from the grid's 6px row-gap
+       above. Splitting the budget this way beats spending it all on padding:
+       27px rows with 6px between them read as distinct targets, whereas 31px
+       rows touching each other still read as a solid block. */
+    padding:4px 4px;
     cursor:pointer;
     border-radius:2px;
     min-width:0;          /* grid item: permit shrink below min-content */
@@ -867,7 +879,12 @@
   #callTypes,#codeCats,#arrestCats,#doctrineCats,#ordinanceCats{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:0 10px;
+    /* 6px ROW gap, not 0. This was "0 10px" — columns were spaced but rows sat
+       flush against each other, so adjacent checkboxes touched and the list
+       read as one solid block. Padding alone cannot fix that: it makes each row
+       taller without putting anything between them. On a touchscreen the gap is
+       what stops a near-miss landing on the neighbouring filter. */
+    gap:6px 10px;
     align-items:start;
   }
   #callTypes .chk small,#codeCats .chk small,#arrestCats .chk small,#doctrineCats .chk small,#ordinanceCats .chk small{font-size:10.5px;line-height:1.35}
@@ -944,6 +961,39 @@
   .verbatim summary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   .verbatim[open] summary{border-bottom:1px solid var(--rule)}
   .verbatim .vtext{padding:12px 16px;font-size:13px;line-height:1.65;font-family:'Spectral',serif;color:var(--ink)}
+  /* ---------- Find in text / collapse (long verbatim only) ----------
+     Highlights and steps through matches. It NEVER hides or filters lines: a
+     filtered statute could conceal an "unless" clause or an exception two
+     subsections down, and that is exactly the omission this product cannot
+     afford. The full text stays on screen at all times. */
+  .vfind{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--paper);flex-wrap:wrap}
+  .vfind-input{
+    flex:1;min-width:120px;font-family:'Public Sans',system-ui,sans-serif;font-size:12.5px;
+    padding:6px 9px;border:1px solid var(--rule);background:var(--verbatim-bg,var(--card));color:var(--ink);border-radius:2px;
+  }
+  .vfind-input:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .vfind-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--navy);min-width:62px;text-align:center;white-space:nowrap}
+  html[data-theme="dark"] .vfind-count{color:var(--gold-pale,var(--gold))}
+  .vfind-nav,.vclose{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1;
+    padding:6px 9px;border:1px solid var(--rule);background:var(--card);color:var(--navy);
+    border-radius:2px;cursor:pointer;
+  }
+  html[data-theme="dark"] .vfind-nav,html[data-theme="dark"] .vclose{color:var(--gold-pale,var(--gold))}
+  .vfind-nav:hover:not(:disabled),.vclose:hover{background:var(--paper)}
+  .vfind-nav:disabled{opacity:.4;cursor:default}
+  .vfind-nav:focus-visible,.vclose:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  /* Collapse control repeated at the FOOT of a long entry. Without it, closing
+     a 6,000-character statute means scrolling all the way back to the summary
+     line to reach the only toggle. */
+  .vfoot{padding:10px 16px 12px;border-top:1px solid var(--rule);text-align:right}
+  .vclose{font-size:12px}
+  /* Find matches carry their own class so they never collide with the keyword
+     <mark> highlighting hlPrehtml has already applied. */
+  .vtext mark.fmark{background:#FFE9A8;color:inherit;padding:0 1px}
+  .vtext mark.fmark-cur{background:var(--gold);color:#1A1206;box-shadow:0 0 0 2px rgba(0,0,0,.18)}
+  html[data-theme="dark"] .vtext mark.fmark{background:#5A4410;color:var(--ink)}
+  html[data-theme="dark"] .vtext mark.fmark-cur{background:var(--gold);color:#1A1206}
   .verbatim .vpending{padding:12px 16px;font-size:12.5px;color:#8A4B1F;font-style:italic}
   .notice{
     background:var(--notice-bg);
@@ -1061,6 +1111,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab active" id="tabCases" role="tab" aria-selected="true">Case Law</button>
       <button class="tab" id="tabDoctrines" role="tab" aria-selected="false">Doctrines</button>
+      <button class="tab" id="tabRights" role="tab" aria-selected="false">Bill of Rights</button>
       <button class="tab" id="tabCodes" role="tab" aria-selected="false">State Codes</button>
       <button class="tab" id="tabArrest" role="tab" aria-selected="false">Warrantless Arrest</button>
       <button class="tab" id="tabOrdinances" role="tab" aria-selected="false">Local Ordinances</button>
@@ -1146,11 +1197,12 @@
         <button class="cs-clear" id="clearCases">Clear all</button>
       </div>
 
+      <!-- The federal-circuit selector was removed: this guide is scoped to
+           Texas, so the Fifth Circuit and SCOTUS are the controlling
+           authority and asking an officer to pick a circuit implied a choice
+           that does not exist for them. The scope note stays. -->
       <div class="cs-section">
-        <div class="cs-label">Your federal circuit</div>
-        <select class="cs-select" id="circuitSel" aria-label="Select your federal circuit"></select>
         <div class="cs-note" id="circuitNote"></div>
-        <div class="cs-note" style="font-style:italic">Other circuits' cases are added as updates roll out.</div>
       </div>
 
       <div class="cs-section">
@@ -1235,8 +1287,8 @@
         <div class="btnrow" id="codeRow">
           <button class="fbtn active" data-code="all">All</button>
           <button class="fbtn" data-code="penal">Penal</button>
-          <button class="fbtn" data-code="transpo">Transportation</button>
-          <button class="fbtn" data-code="hsc">Health &amp; Safety</button>
+          <button class="fbtn" data-code="transpo" title="Transportation Code">Transp.</button>
+          <button class="fbtn" data-code="hsc" title="Health &amp; Safety Code">H&amp;S</button>
           <button class="fbtn" data-code="ccp">CCP</button>
         </div>
       </div>
@@ -1360,6 +1412,33 @@
   </main>
 </section>
 
+<!-- ==================== BILL OF RIGHTS VIEW ==================== -->
+<section class="view" id="viewRights">
+  <aside class="callsheet" id="callsheetRights" aria-label="Bill of Rights filters">
+    <button class="filters-toggle" data-target="callsheetRights" aria-expanded="true">Show / Hide Filters</button>
+    <div class="cs-body">
+      <div class="cs-head">
+        <div class="cs-title">Bill of Rights</div>
+        <button class="cs-clear" id="clearRights">Clear all</button>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-label">Keyword search</div>
+        <input type="search" class="search-box" id="kwRights" placeholder="Amendment, right, or situation&hellip;" aria-label="Keyword search across the Bill of Rights">
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="results-head">
+      <div class="count" id="countRights"></div>
+    </div>
+    <div class="notice"><strong>Verbatim text.</strong> The amendment text on this tab is transcribed from the National Archives' enrolled original. The 1789 spelling is preserved &mdash; &ldquo;offence&rdquo;, &ldquo;defence&rdquo; and the capitalisation are the original&rsquo;s, not errors. Summaries and street points are editorial and are not part of the constitutional text.</div>
+    <div class="notice">These amendments restrain state and local officers through the Fourteenth Amendment&rsquo;s due process clause. The Third, Seventh, Ninth and Tenth are carried so the Bill of Rights is complete rather than selectively quoted; each says plainly that it has no field application.</div>
+    <div id="resultsRights"></div>
+  </main>
+</section>
+
 <!-- ==================== FAVORITES / RECENTS VIEW ==================== -->
 <section class="view nosidebar" id="viewFavorites">
   <main>
@@ -1444,14 +1523,152 @@ function ladderHTML(std){
 const typeLabel = id => (CALL_TYPES.find(c => c.id === id) || {}).label || id;
 const catLabel  = id => (CODE_CATS.find(c => c.id === id) || {}).label || id;
 const circuitOf = id => CIRCUITS.find(c => c.id === id);
-function verbatimHTML(t, terms){
+/* Verbatim text at or beyond this length gets a Find-in-text bar and a second
+   collapse control at the foot. Texas entries run long — the median is ~1,040
+   characters and 294 of 828 sections clear this bar — so it fires where an
+   entry is genuinely a lookup document rather than something you read top to
+   bottom. Raise the number if the bar starts feeling like furniture. */
+const VFIND_MIN = 1500;
+/* `label` names what the text IS. The Doctrines tab now carries constitutional
+   provisions, and calling the Fourth Amendment "statutory text" would be wrong
+   on a reference an officer is meant to trust. Statute, arrest and ordinance
+   cards omit the argument and keep the original wording. */
+function verbatimHTML(t, terms, label){
+  label = label || "Verbatim statutory text";
   if (t){
     const safe = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>");
     const marked = (terms && terms.length) ? hlPrehtml(safe, terms) : safe;
-    return `<details class="verbatim"><summary>Verbatim statutory text</summary><div class="vtext">${marked}</div></details>`;
+    const long = t.length >= VFIND_MIN;
+    const find = long ? `<div class="vfind">
+        <input type="search" class="vfind-input" placeholder="Find in text&hellip;" aria-label="Find within this statutory text" autocomplete="off">
+        <span class="vfind-count" aria-live="polite"></span>
+        <button type="button" class="vfind-nav" data-dir="-1" aria-label="Previous match" title="Previous match" disabled>&#9650;</button>
+        <button type="button" class="vfind-nav" data-dir="1" aria-label="Next match" title="Next match" disabled>&#9660;</button>
+      </div>` : "";
+    const foot = long ? `<div class="vfoot"><button type="button" class="vclose">&#9650; Collapse text</button></div>` : "";
+    return `<details class="verbatim"><summary>${label}</summary>${find}<div class="vtext">${marked}</div>${foot}</details>`;
   }
-  return `<details class="verbatim"><summary>Verbatim statutory text</summary><div class="vpending">Pending verification — the exact statutory text will be added here once checked against the current code at statutes.capitol.texas.gov.</div></details>`;
+  return `<details class="verbatim"><summary>${label}</summary><div class="vpending">Pending verification — the exact statutory text will be added here once checked against the current code at statutes.capitol.texas.gov.</div></details>`;
 }
+
+/* ================= FIND IN TEXT ================= */
+/* Highlight-and-step, never filter. The full statutory text stays on screen;
+   matches are marked and navigable with the arrows.
+
+   Wiring is delegated at the document level rather than bound per card, so
+   cards re-rendered by a filter change pick the behaviour up for free and no
+   listeners leak. The pre-find HTML of each .vtext is cached in a WeakMap on
+   first search so the keyword <mark> highlighting applied at render time
+   survives every subsequent find. */
+const vfindOriginal = new WeakMap();
+function vfindEscapeRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function vfindRun(bar, query){
+  const box   = bar.parentElement && bar.parentElement.querySelector(".vtext");
+  const count = bar.querySelector(".vfind-count");
+  const navs  = bar.querySelectorAll(".vfind-nav");
+  if (!box) return;
+  if (!vfindOriginal.has(box)) vfindOriginal.set(box, box.innerHTML);
+  box.innerHTML = vfindOriginal.get(box);          // always start un-found
+  bar.dataset.cur = "0";
+
+  const q = (query || "").trim();
+  if (q.length < 2){                                // 1 char matches everything
+    count.textContent = "";
+    navs.forEach(b => b.disabled = true);
+    return;
+  }
+
+  /* Collect the text nodes first, then mutate — mutating during the walk
+     invalidates the walker. */
+  const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+
+  const re = new RegExp(vfindEscapeRe(q), "gi");
+  let hits = 0;
+  for (const node of nodes){
+    const text = node.nodeValue;
+    re.lastIndex = 0;
+    if (!re.test(text)) continue;
+    re.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    while ((m = re.exec(text)) !== null){
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const mark = document.createElement("mark");
+      mark.className = "fmark";
+      mark.textContent = m[0];
+      frag.appendChild(mark);
+      last = m.index + m[0].length;
+      hits++;
+      if (m[0].length === 0) re.lastIndex++;        // never loop forever
+    }
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  }
+
+  if (!hits){
+    count.textContent = "0 results";
+    navs.forEach(b => b.disabled = true);
+    return;
+  }
+  navs.forEach(b => b.disabled = false);
+  vfindFocus(bar, 1);
+}
+/* Move to match `idx` (1-based), wrapping at both ends, and scroll it in. */
+function vfindFocus(bar, idx){
+  const box = bar.parentElement && bar.parentElement.querySelector(".vtext");
+  if (!box) return;
+  const marks = box.querySelectorAll("mark.fmark");
+  if (!marks.length) return;
+  if (idx < 1) idx = marks.length;
+  if (idx > marks.length) idx = 1;
+  bar.dataset.cur = String(idx);
+  marks.forEach(m => m.classList.remove("fmark-cur"));
+  const cur = marks[idx - 1];
+  cur.classList.add("fmark-cur");
+  bar.querySelector(".vfind-count").textContent = idx + " of " + marks.length;
+  if (cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+document.addEventListener("input", e => {
+  const inp = e.target.closest && e.target.closest(".vfind-input");
+  if (inp) vfindRun(inp.closest(".vfind"), inp.value);
+});
+document.addEventListener("click", e => {
+  const nav = e.target.closest && e.target.closest(".vfind-nav");
+  if (nav && !nav.disabled){
+    const bar = nav.closest(".vfind");
+    vfindFocus(bar, (parseInt(bar.dataset.cur, 10) || 0) + parseInt(nav.dataset.dir, 10));
+    return;
+  }
+  /* Foot collapse: shut the <details> and bring its summary back into view,
+     otherwise closing a long entry leaves the reader stranded mid-page with
+     the card's heading far above them. */
+  const close = e.target.closest && e.target.closest(".vclose");
+  if (close){
+    const det = close.closest("details.verbatim");
+    if (det){
+      det.open = false;
+      const sum = det.querySelector("summary");
+      if (sum && sum.scrollIntoView) sum.scrollIntoView({ block: "nearest" });
+    }
+  }
+});
+/* Enter steps forward, Shift+Enter back — the shortcut people expect from a
+   browser find bar. Escape clears. */
+document.addEventListener("keydown", e => {
+  const inp = e.target.closest && e.target.closest(".vfind-input");
+  if (!inp) return;
+  const bar = inp.closest(".vfind");
+  if (e.key === "Enter"){
+    e.preventDefault();
+    vfindFocus(bar, (parseInt(bar.dataset.cur, 10) || 0) + (e.shiftKey ? -1 : 1));
+  } else if (e.key === "Escape"){
+    e.preventDefault();
+    inp.value = "";
+    vfindRun(bar, "");
+  }
+});
 
 /* ================= FAVORITES & RECENTS: STORAGE ================= */
 /* Placed here (before every render function) rather than at the bottom of the
@@ -1520,6 +1737,11 @@ document.addEventListener("click", e => {
 /* Terms officers actually type expand to the doctrine words the database uses.
    Query terms are ANDed: every meaningful term (or one of its synonyms) must hit. */
 const SYN_GROUPS = [
+  /* The statutes say "automated teller machine" and "unmanned teller machine";
+     nobody on a call types that. Grouping the abbreviation with "teller" lets
+     ATM reach § 28.03, § 31.03 and § 32.31, and lets someone reading the
+     verbatim text search back the other way. */
+  ["atm","atms","teller","automated teller machine","unmanned teller machine","teller machine","cash machine"],
   ["dog","k9","k-9","canine","sniff","narcotics dog"],
   ["phone","cell","cellphone","mobile","digital","data"],
   ["gun","firearm","pistol","handgun","weapon","armed","rifle"],
@@ -1948,6 +2170,7 @@ function opinionLink(c){
 const TABS = [
   { btn:"tabCases",     view:"viewCases"     },
   { btn:"tabDoctrines", view:"viewDoctrines" },
+  { btn:"tabRights",    view:"viewRights"    },
   { btn:"tabCodes",     view:"viewCodes"     },
   { btn:"tabArrest",    view:"viewArrest"    },
   { btn:"tabOrdinances",view:"viewOrdinances"},
@@ -1991,15 +2214,9 @@ TABS.forEach(t => document.getElementById(t.btn).addEventListener("click", () =>
 /* ================= CASE LAW: STATE & UI ================= */
 const caseState = { kw:"", types:new Set(), court:"all", circuit:"all", limit:PAGE_SIZE };
 
-const circuitSel = document.getElementById("circuitSel");
-CIRCUITS.forEach(c => {
-  const o = document.createElement("option");
-  o.value = c.id;
-  o.textContent = c.id === "all" ? c.label : `${c.label} — ${c.states}`;
-  circuitSel.appendChild(o);
-});
-circuitSel.value = caseState.circuit;
-circuitSel.addEventListener("change", () => { caseState.circuit = circuitSel.value; caseState.limit = PAGE_SIZE; renderCallTypes(); renderCases(); });
+/* caseState.circuit is pinned to "all" now that the selector is gone, so
+   caseScopeMatch below never filters by circuit and every case in the set
+   stays reachable. The Court-level buttons (SCOTUS / Circuit) still work. */
 
 function caseScopeMatch(c){
   if (caseState.circuit !== "all" && c.court !== "scotus" && c.court !== caseState.circuit) return false;
@@ -2051,7 +2268,6 @@ document.getElementById("clearCases").addEventListener("click", () => {
   caseState.kw = ""; caseState.types.clear(); caseState.court = "all"; caseState.circuit = "all";
   caseState.limit = PAGE_SIZE;
   document.getElementById("kwCases").value = "";
-  circuitSel.value = "all";
   document.querySelectorAll("#courtRow .fbtn").forEach(b => b.classList.toggle("active", b.dataset.court === "all"));
   renderCallTypes();
   renderCases();
@@ -2069,12 +2285,8 @@ function caseMatches(c){
 
 function setCaseLimit(n){ caseState.limit = n; renderCases(); }
 function renderCases(){
-  const circ = circuitOf(caseState.circuit);
-  const isAll = caseState.circuit === "all";
-  const circuitCaseCount = isAll ? CASES.filter(c => c.court !== "scotus").length : CASES.filter(c => c.court === caseState.circuit).length;
-  document.getElementById("circuitNote").textContent = isAll
-    ? "Showing U.S. Supreme Court cases plus every circuit's decisions."
-    : `Showing U.S. Supreme Court cases plus ${circ.label} decisions.`;
+  document.getElementById("circuitNote").textContent =
+    "Showing U.S. Supreme Court cases and Fifth Circuit decisions — the controlling authority in Texas.";
 
   let list = CASES.filter(caseMatches);
   const caseRel = c => relScore(caseState.kw, [
@@ -2087,7 +2299,7 @@ function renderCases(){
   else if (caseState.types.size) list = list.slice().sort((a,b) => tagHits(b) - tagHits(a));
   const poolCount = CASES.filter(caseScopeMatch).length;
   document.getElementById("countCases").innerHTML =
-    `<strong>${list.length}</strong> of ${poolCount} cases · ${circ.label}`;
+    `<strong>${list.length}</strong> of ${poolCount} cases · SCOTUS + 5th Cir.`;
 
   const tagWrap = document.getElementById("activeTagsCases");
   tagWrap.innerHTML = [...caseState.types].map(t => `<span class="tagpill">${typeLabel(t)}</span>`).join("");
@@ -2095,10 +2307,6 @@ function renderCases(){
   const res = document.getElementById("resultsCases");
   const HLT = highlightTerms(caseState.kw);
   let html = "";
-
-  if (!isAll && circuitCaseCount === 0 && caseState.court !== "scotus"){
-    html += `<div class="notice"><strong>${circ.label} library in development.</strong> Circuit-specific decisions for ${circ.states} are being verified and added. U.S. Supreme Court cases below apply nationwide.</div>`;
-  }
 
   if (!list.length){
     html += `<div class="empty"><strong>No cases match this call sheet</strong>Loosen a filter or clear the keyword to widen the search.${feedbackHTML("Case Law", caseState.kw)}</div>`;
@@ -2201,6 +2409,52 @@ function statuteMatches(s){
   return true;
 }
 
+/* ================= DRUG OFFENCE GROUPING =================
+   The State Codes list renders in raw source-file order. For Chapter 481 that
+   scattered a penalty group across the results: under "Possession + Substance
+   Lists", § 481.115 (PG 1) landed at position 1 while § 481.1151 (PG 1-A) sat
+   at position 16, fifteen rows below its siblings — which is why PG 1-A read
+   as missing when it was there all along.
+
+   So the drug entries are ordered among themselves: by penalty group, and
+   within a group Substances -> Possession -> Manufacture/Delivery, which is
+   how an officer works the question (what is it, do they have it, were they
+   moving it).
+
+   Non-drug entries are NOT touched. The drug entries are re-seated into the
+   slots the drug entries already occupied, so every other section keeps
+   exactly the position it had. */
+const PG_RANK = { "1":10, "1-A":11, "1-B":12, "2":20, "2-A":21, "3":30, "4":40 };
+function drugSortKey(s){
+  const m = /Penalty Group ([0-9]+(?:-[AB])?)/i.exec(s.name || "");
+  // Entries with no penalty group (marihuana, miscellaneous substances,
+  // paraphernalia) sort after the numbered groups rather than being forced
+  // into one they don't belong to.
+  const grp = m ? (PG_RANK[m[1].toUpperCase()] ?? 90) : 99;
+  /* Ordering within a penalty group used to read the possess / mfgdel /
+     druglist category tags. Those were retired when the drug sub-filters were
+     folded into a single Drug Offenses category, which silently flipped the
+     order to Substances -> Manufacture -> Possession. Derive it from the
+     section NAME instead, which is stable and is what the reader sees. */
+  const n = s.name || "";
+  const kind = /Substances|Drug List|Penalty Group [0-9-AB]+ \(/i.test(n) && !/Possession|Manufacture|Delivery/i.test(n) ? 0
+             : /Possession/i.test(n) ? 1
+             : /Manufactur|Deliver/i.test(n) ? 2
+             : 3;
+  return grp * 10 + kind;
+}
+const isDrugEntry = s => (s.cats || []).includes("drugs");
+function groupDrugOffences(list){
+  const slots = [];
+  const drugs = [];
+  list.forEach((s, i) => { if (isDrugEntry(s)) { slots.push(i); drugs.push(s); } });
+  if (drugs.length < 2) return list;
+  drugs.sort((a, b) => drugSortKey(a) - drugSortKey(b) || (a.sec || "").localeCompare(b.sec || "", undefined, { numeric:true }));
+  const out = list.slice();
+  slots.forEach((slot, i) => { out[slot] = drugs[i]; });
+  return out;
+}
+
 function setCodeLimit(n){ codeState.limit = n; renderCodes(); }
 function renderCodes(){
   const res = document.getElementById("resultsCodes");
@@ -2214,6 +2468,7 @@ function renderCodes(){
     [(s.street.join(" ") + " " + (s.text || "")).toLowerCase(), 1]
   ]);
   if (codeState.kw) list = list.slice().sort((a,b) => statRel(b) - statRel(a));
+  else list = groupDrugOffences(list);   // keyword relevance outranks grouping
   const HLTc = highlightTerms(codeState.kw);
   document.getElementById("countCodes").innerHTML =
     `<strong>${list.length}</strong> of ${STATUTES.length} sections · Texas`;
@@ -2295,9 +2550,15 @@ const arrestState = { kw:"", cats:new Set(), limit:PAGE_SIZE };
 
 /* Surface CCP Chapter 14 in the State Codes tab as well — mapped from the ARREST
    database so the two views share one source of truth. */
-STATUTES.forEach(s => { if (s.ladder && !s.cats.includes("ladder")) s.cats.push("ladder"); });
+/* The "ladder" category was retired: it described a penalty STRUCTURE rather
+   than a subject, reached nothing that another category did not, and was
+   applied inconsistently across the drug sections. The `ladder` PROPERTY is
+   untouched and still renders the grading table on the card — only the
+   category tag is gone, so this line no longer has anything to add. */
 ARREST.filter(a => a.art.startsWith("CCP")).forEach(a => STATUTES.push({
-  sec:a.art, name:a.name, code:"ccp", cats:["arrest","procedure"],
+  /* "arrest" as a category was retired too — the Warrantless Arrest tab is the
+     door to this material. These rows stay reachable under Procedure. */
+  sec:a.art, name:a.name, code:"ccp", cats:["procedure"],
   level:"Arrest authority", lvlClass:"p", text:a.text || null,
   summary:a.summary, street:a.street, verify:a.verify
 }));
@@ -2391,6 +2652,8 @@ function renderArrest(){
 }
 
 /* ================= DOCTRINES & EXCEPTIONS ================= */
+/*__DATA_BLOCK:billofrights__*/
+
 /*__DATA_BLOCK:doctrines__*/
 
 const doctrineState = { kw:"", cats:new Set(), limit:PAGE_SIZE };
@@ -2484,9 +2747,69 @@ function renderDoctrines(){
   `).join("") + docControl + feedbackHTML("Doctrines", doctrineState.kw);
 }
 
+
+/* ================= BILL OF RIGHTS ================= */
+/* Primary text, not doctrine. Ordered by amendment number always — this is a
+   numbered document and reshuffling it by keyword relevance would make it
+   harder to use, not easier. Keyword narrows the list; it never reorders it. */
+const rightsState = { kw:"" };
+
+function rightsMatches(r){
+  if (!rightsState.kw) return true;
+  const hay = (r.sec + " " + r.name + " " + r.summary + " " + r.text + " "
+             + r.street.join(" ") + " " + (r.kw || "")
+             + " " + (r.anchor ? r.anchor.name + " " + r.anchor.cite : "")
+             + " " + (r.also || "")).toLowerCase();
+  return hayMatches(hay, rightsState.kw);
+}
+
+function renderRights(){
+  const list = BILL_OF_RIGHTS.filter(rightsMatches);   // never re-sorted
+  document.getElementById("countRights").innerHTML =
+    `<strong>${list.length}</strong> of ${BILL_OF_RIGHTS.length} amendments`;
+  const res = document.getElementById("resultsRights");
+  const HLTr = highlightTerms(rightsState.kw);
+  if (!list.length){
+    res.innerHTML = `<div class="empty"><strong>No amendment matches</strong>Clear the keyword to see all ten.${feedbackHTML("Bill of Rights", rightsState.kw)}</div>`;
+    return;
+  }
+  res.innerHTML = list.map(r => `
+    <article class="case-card">
+      <div class="case-top">
+        <div>
+          <div class="case-name">${hl(r.name, HLTr)}</div>
+          <div class="cite">${hl(r.sec, HLTr)}${r.anchor ? ` &nbsp;·&nbsp; Anchor: ${r.anchor.name}, ${r.anchor.cite}` : ""}${r.also ? ` &nbsp;·&nbsp; See also: ${r.also}` : ""}</div>
+        </div>
+        <div class="badges">
+          ${favStarHTML("right", r.sec)}
+          <span class="badge b-scotus">Amendment ${r.n}</span>
+        </div>
+      </div>
+      <p class="holding">${hl(r.summary, HLTr)}</p>
+      ${verbatimHTML(r.text, HLTr, "Verbatim constitutional text")}
+      <div class="street">
+        <div class="street-label">Key Points for the Street</div>
+        <ul>${r.street.map(x => `<li>${hl(x, HLTr)}</li>`).join("")}</ul>
+      </div>
+      ${r.anchor ? `<a class="oplink" href="${opinionLink({name:r.anchor.name, cite:r.anchor.cite, court:"scotus"})}" target="_blank" rel="noopener">Read the anchor opinion &#8599;</a>` : ""}
+    </article>
+  `).join("") + feedbackHTML("Bill of Rights", rightsState.kw);
+}
+
+document.getElementById("kwRights").addEventListener("input", e => {
+  rightsState.kw = e.target.value.trim();
+  renderRights();
+});
+document.getElementById("clearRights").addEventListener("click", () => {
+  rightsState.kw = "";
+  document.getElementById("kwRights").value = "";
+  renderRights();
+});
+
 /* ================= INIT ================= */
 renderCases();
 renderDoctrines();
+renderRights();
 renderCodes();
 renderArrest();
 
@@ -2713,6 +3036,7 @@ const ENTITY_LOOKUP = {
   doctrine:  { arr: () => DOCTRINES,  key: "name" },
   ordinance: { arr: () => ORDINANCES, key: "ord"  },
   training:  { arr: () => TRAINING,   key: "name" },
+  right:     { arr: () => BILL_OF_RIGHTS, key: "sec" },
 };
 function findEntry(type, key){
   const spec = ENTITY_LOOKUP[type];
@@ -2737,6 +3061,7 @@ const TAB_SOURCE_CONFIG = {
   doctrine:  { tab:"tabDoctrines",  clearBtn:"clearDoctrines",  input:"kwDoctrines",  groupLabel:"Doctrines" },
   ordinance: { tab:"tabOrdinances", clearBtn:"clearOrdinances", input:"kwOrdinances", groupLabel:"Local Ordinances" },
   training:  { tab:"tabTraining",  clearBtn:"clearTraining",   input:"kwTraining",   groupLabel:"Training" },
+  right:     { tab:"tabRights",     clearBtn:"clearRights",     input:"kwRights",     groupLabel:"Bill of Rights" },
 };
 function jumpToEntry(type, name){
   const cfg = TAB_SOURCE_CONFIG[type];
@@ -2977,6 +3302,20 @@ async function semanticRank(query){
    weights below are copied field-for-field from each tab's own matches/rel
    functions so a query returns the same hits it would inside that tab. */
 const GLOBAL_SEARCH_SOURCES = [
+  {
+    /* The amendment text itself is in the haystack, so a phrase an officer half
+       remembers ("papers and effects", "cruel and unusual") reaches the
+       provision without knowing its number. */
+    type:"right", groupLabel:"Bill of Rights", list: () => BILL_OF_RIGHTS,
+    haystack: r => (r.sec + " " + r.name + " " + r.summary + " " + r.text + " " + r.street.join(" ") + " " + (r.kw || "")).toLowerCase(),
+    rel: (r, q) => relScore(q, [
+      [(r.sec + " " + r.name).toLowerCase(), 6],
+      [(r.kw || "").toLowerCase(), 4],
+      [r.summary.toLowerCase(), 2],
+      [(r.text + " " + r.street.join(" ")).toLowerCase(), 1]
+    ]),
+    keyOf: r => r.sec, name: r => r.name, sub: r => r.sec, snip: r => r.summary,
+  },
   {
     type:"case", groupLabel:"Case Law", list: () => CASES,
     haystack: c => (c.name + " " + c.cite + " " + c.holding + " " + c.street.join(" ") + " " + c.tags.map(typeLabel).join(" ") + " " + (CASE_KEYWORDS[c.name] || "")).toLowerCase(),

@@ -1,8 +1,8 @@
 const DOCTRINE_CATS = [
-  { id:"warrantexc",  label:"Warrant Exceptions",      hint:"Ways to search or seize without paper" },
-  { id:"suppression", label:"Evidence & Suppression",  hint:"Exclusion, and the doctrines that save evidence" },
-  { id:"scope",       label:"Scope of Protection",     hint:"Where the Fourth Amendment reaches" },
-  { id:"liability",   label:"Liability & Duties",      hint:"Qualified immunity, knock & announce" },
+  { id:"warrantexc",  label:"Exceptions",      hint:"Ways to search or seize without paper" },
+  { id:"suppression", label:"Suppression",  hint:"Exclusion, and the doctrines that save evidence" },
+  { id:"scope",       label:"Scope",     hint:"Where the Fourth Amendment reaches" },
+  { id:"liability",   label:"Liability",      hint:"Qualified immunity, knock & announce" },
 ];
 
 const DOCTRINES = [
@@ -256,7 +256,7 @@ const DOCTRINES = [
     summary:"Government officials performing discretionary functions are shielded from civil damages liability unless their conduct violated a constitutional right that was clearly established at the time — meaning existing precedent placed the question beyond debate for a reasonable officer in the same circumstances. Courts may address the two prongs (violation, and clearly established) in either order. The doctrine governs civil suits; it has no bearing on criminal prosecution or evidence suppression.",
     street:[
       "The doctrine protects reasonable judgment calls in gray areas — it does not protect ignoring the cases in this library.",
-      "Circuit-specific precedent defines 'clearly established' — which is why the circuit selector on the Case Law tab matters.",
+      "Circuit-specific precedent defines 'clearly established' — for Texas that means Fifth Circuit and Supreme Court decisions, which is what the Case Law tab carries.",
       "QI is a defense to damages, not a permission slip: suppression, discipline, and criminal exposure run on separate tracks."
     ]
   }

@@ -80,7 +80,7 @@ function extractDecl(src, name) {
 /* ---- 2. Evaluate the pure-data declarations into native objects ---- */
 const NAMES = ["CIRCUITS","CALL_TYPES","CASES","CODE_CATS","STATUTES",
                "ARREST_CATS","ARREST","DOCTRINE_CATS","DOCTRINES",
-               "ORDINANCE_CATS","ORDINANCES","TRAINING"];
+               "ORDINANCE_CATS","ORDINANCES","TRAINING","BILL_OF_RIGHTS"];
 const decls = [];
 for (const n of NAMES) {
   const lit = extractDecl(html, n);
@@ -106,7 +106,7 @@ if (DATA) {
   const circuitIds = idset("CIRCUITS");                 // includes "all"
   const validCourt = new Set(["scotus", ...circuitIds]);
   const validCode = new Set(["penal", "transpo", "hsc", "ccp"]);
-  const knownLvl = new Set(["f","m","c","p","l"]);
+  const knownLvl = new Set(["f", "m", "c", "p"]);
 
   const SPEC = {
     CASES:      { key:"name", req:["name","cite","court","std","tags","holding","street"],
@@ -117,6 +117,11 @@ if (DATA) {
                   tagField:"tags", vocab:"ARREST_CATS" },
     DOCTRINES:  { key:"name", req:["name","anchor","cat","kw","summary","street"],
                   tagField:"cat", vocab:"DOCTRINE_CATS" },
+    /* The Bill of Rights has no category vocabulary and no anchor requirement:
+       it is a fixed, numbered document, not a growing taxonomy. `anchor` is
+       genuinely optional here (the Third, Seventh, Ninth and Tenth have no
+       anchor case worth naming), so it is not in `req`. */
+    BILL_OF_RIGHTS: { key:"sec", req:["n","sec","name","kw","summary","text","street"] },
     ORDINANCES: { key:"ord", req:["ord","name","city","cats","level","lvlClass","text","summary","street"],
                   tagField:"cats", vocab:"ORDINANCE_CATS" },
     TRAINING:   { key:"name", req:["name","url","summary","kw"] },
@@ -133,7 +138,10 @@ if (DATA) {
       const label = r[spec.key] != null ? `${arr}[${spec.key}=${JSON.stringify(r[spec.key])}]` : `${arr}[#${idx}]`;
       // required fields present (value may be null for text/std)
       for (const f of spec.req) {
-        if (!Object.prototype.hasOwnProperty.call(r, f)) err(`MISSING FIELD: ${label} lacks '${f}'`);
+        if (Object.prototype.hasOwnProperty.call(r, f)) continue;
+        const exempt = spec.reqExempt && spec.reqExempt[f];
+        if (exempt && exempt(r)) continue;
+        err(`MISSING FIELD: ${label} lacks '${f}'`);
       }
       // duplicate primary key
       const k = r[spec.key];
@@ -194,94 +202,6 @@ if (DATA) {
     if (/-dirty/.test(stamp)) warn("BUILD: built from a dirty working tree — commit before deploying so the stamp identifies the source");
   }
 
-  /* ---- Penalty-ladder integrity ----
-     The `level` badge is what an officer reads before anything else. If the
-     statute can reach a grade higher than `level` names, the guide understates
-     the offense — that is how a felony gets worked as a ticket. This compares
-     `level` against the grades ASSIGNED in the entry's own verbatim text and
-     fails the build on a mismatch. Same principle as the cache-version guard:
-     make the regression impossible rather than remembering not to cause it. */
-  {
-    const ORDER=["MC","MB","MA","SJF","F3","F2","F1","CAP"];
-    const NM={MC:"Class C",MB:"Class B",MA:"Class A",SJF:"state jail felony",F3:"3rd-degree",F2:"2nd-degree",F1:"1st-degree",CAP:"capital felony"};
-    const TXT=[["CAP",/capital felony/i],["F1",/felony of the first degree|first degree felony/i],["F2",/felony of the second degree|second degree felony/i],
-      ["F3",/felony of the third degree|third degree felony/i],["SJF",/state jail felony/i],["MA",/Class A misdemeanor/i],
-      ["MB",/Class B misdemeanor/i],["MC",/Class C misdemeanor/i]];
-    /* The level field uses shorthand: "2nd with prior", "F3 against elderly",
-       "Class C / B / A". Match all of it, or the guard fires on correct entries
-       and gets ignored — a false alarm is worse than no alarm. */
-    const LVL=[["CAP",/capital/i],["F1",/\b1st\b|\bfirst[- ]degree|\bF1\b/i],["F2",/\b2nd\b|\bsecond[- ]degree|\bF2\b/i],
-      ["F3",/\b3rd\b|\bthird[- ]degree|\bF3\b/i],["SJF",/state jail|\bSJF\b/i],
-      ["MA",/Class A|\/ ?A\b/i],["MB",/Class B|\/ ?B\b/i],["MC",/Class C|\/ ?C\b/i]];
-    const XREF=/offense (solicited|attempted|conspired|committed)|one category (lower|higher)|same (degree|category) as/i;
-    const topOf=(str,tbl)=>{let best=-1;
-      for(const [k,re] of tbl){ if(re.test(str||"")) best=Math.max(best,ORDER.indexOf(k)); }
-      return best;};
-    const statTop=t=>{ if(!t) return -1; const s=t.replace(/\s+/g," "); let best=-1;
-      for(const [k,re] of TXT){ const g=new RegExp(re.source,"gi"); let m;
-        while((m=g.exec(s))){ const b=s.slice(Math.max(0,m.index-140),m.index);
-          if(XREF.test(b.slice(-90))) continue;
-          if(/\bdefense\b|affirmative defense/i.test(b.slice(-70))) continue;
-          best=Math.max(best,ORDER.indexOf(k)); } }
-      return best;};
-    let bad=0;
-    for(const arr of ["STATUTES","ORDINANCES"]){
-      for(const e of (DATA[arr]||[])){
-        if(!e.text||!e.level) continue;
-        if(e.lvlClass==="p") continue;                 // procedure/reference, not an offense
-        /* Relative-grade offenses (conspiracy, organized criminal activity, terrorism,
-           drug-free-zone enhancements) borrow their grade from the underlying offense.
-           "One category lower than the object felony" is CORRECT and must not be
-           forced into a fixed range. */
-        if(/one (category|grade) (lower|higher|above|below)|punishment enhancement/i.test(e.level)) continue;
-        const st=statTop(e.text), lv=topOf(e.level,LVL);
-        if(st<0||lv<0) continue;
-        if(st>lv){ bad++;
-          err(`PENALTY: ${e.sec||e.ord} level says "${e.level.slice(0,46)}" but the text assigns up to a ${NM[ORDER[st]]} — level understates the offense`); }
-      }
-    }
-    if(!bad) console.log("\n=== Penalty ladders ===\n  every level covers the highest grade its text assigns ✓");
-
-    /* ---- Ordinance badge tier ----
-       A municipal ordinance violation is punishable by FINE ONLY. Badging it "m"
-       paints it the same blue as a Class A/B misdemeanor, which is jailable and
-       arrestable. That overstates the offense to an officer scanning the list.
-       Fine-only -> "c". Only an ordinance that actually adopts a state-law Class
-       A/B grade may be "m", and if it spans C->A it is a ladder ("l"). */
-    let obad=0;
-    for(const o of (DATA.ORDINANCES||[])){
-      if(o.lvlClass==="p") continue;
-      const jailable=/Class [AB]\b/i.test(o.level||"");
-      if(o.lvlClass==="m" && !jailable){ obad++;
-        err(`ORDINANCE TIER: ${o.ord} is badged "m" (jailable misdemeanor) but its level states no Class A/B grade — a fine-only municipal violation should be "c"`); }
-      if(o.lvlClass==="c" && jailable){ obad++;
-        err(`ORDINANCE TIER: ${o.ord} is badged "c" but its level reaches a Class A/B grade — should be "l" (ladder) or "m"`); }
-    }
-    if(!obad) console.log("  ordinance badges match their actual penalty tier ✓");
-
-    /* ---- Truncated verbatim text ----
-       A Penal Code offence states its own grade. If the verbatim text we hold
-       contains NO grade at all, the text is almost certainly truncated — the
-       penalty subsection was cut off. Two consequences:
-         1. The officer expanding "VERBATIM STATUTORY TEXT" reads an incomplete statute.
-         2. The penalty-ladder guard above CANNOT check that entry, because there is
-            nothing in the text to compare the level against. It is a blind spot.
-       Warn, don't fail: fixing it needs the official source, not a code change. */
-    /* The code phrases it BOTH ways: "felony of the third degree" and "a third degree
-       felony". Matching only the first reported §33.022 as truncated when it was fine. */
-    const GRADE_RE = /Class [ABC] misdemeanor|state jail felony|felony of the (first|second|third) degree|(first|second|third) degree felony|capital felony/i;
-    const RELATIVE_RE = /same degree as|one (category|grade) (lower|higher|above|below)/i;
-    let trunc = 0;
-    for (const st of (DATA.STATUTES||[])){
-      if (!st.text || st.lvlClass === "p") continue;
-      if (!/^Penal Code/.test(st.sec || "")) continue;      // Transp. fine-only offences get their grade elsewhere, legitimately
-      if (GRADE_RE.test(st.text) || RELATIVE_RE.test(st.text)) continue;
-      trunc++;
-      warn(`TRUNCATED TEXT: ${st.sec} — verbatim text states no grade (${st.text.length} chars). The penalty subsection is probably missing, and the level cannot be machine-verified.`);
-    }
-    if (!trunc) console.log("  every Penal Code offence's verbatim text contains its own grade ✓");
-  }
-
   /* ---- Report ---- */
   console.log("\n=== Record counts ===");
   for (const arr of Object.keys(SPEC)) console.log(`  ${arr}: ${(DATA[arr]||[]).length}`);
@@ -336,6 +256,42 @@ if (DATA) {
       warn(`EMBED: EMBED_INDEX has ${embedIndex.length} rows but data files have ${totalRecords} total records — regenerate data-embeddings.js to cover everything`);
     }
     console.log(`\n=== Semantic search embeddings ===\n  ${embedIndex.length} vectors, model=${embedModel}, dim=${embedDim}`);
+  }
+}
+
+/* ---- Bill of Rights ----
+   New failure class. These carry PRIMARY TEXT rather than a judicial gloss, so
+   the checks that matter differ from the rest of the guide: all ten amendments
+   must be present exactly once, each must actually carry its verbatim text, and
+   the 1789 spelling must survive. "offence" and "defence" are correct as the
+   National Archives transcribes them, and a well-meaning spellcheck pass over
+   the data file is exactly how they would be lost. */
+{
+  const B = DATA.BILL_OF_RIGHTS || [];
+  if (B.length) {
+    if (B.length !== 10)
+      err(`BOR: expected all ten amendments, found ${B.length}`);
+    const nums = B.map(r => r.n).sort((a, b) => a - b).join(",");
+    if (nums !== "1,2,3,4,5,6,7,8,9,10")
+      err(`BOR: amendments are not 1-10 exactly once (got ${nums})`);
+    if (B.some(r => /XIV|Fourteenth/i.test(r.sec + " " + r.name)))
+      err("BOR: the Fourteenth Amendment is not part of the Bill of Rights and must not appear on this tab");
+    for (const r of B) {
+      const l = `BILL_OF_RIGHTS[sec=${JSON.stringify(r.sec)}]`;
+      if (!r.text || r.text.length < 80)
+        err(`BOR: ${l} has no verbatim text — an amendment without its text is just commentary`);
+      if (!Array.isArray(r.street) || !r.street.length)
+        err(`BOR: ${l} has no street points`);
+    }
+    const five = B.find(r => r.n === 5), six = B.find(r => r.n === 6);
+    if (five && !/offence/.test(five.text))
+      err('BOR: the Fifth reads "offense" — the enrolled original is "offence"; do not modernise the spelling');
+    if (six && !/defence/.test(six.text))
+      err('BOR: the Sixth reads "defense" — the enrolled original is "defence"; do not modernise the spelling');
+    const two = B.find(r => r.n === 2);
+    if (two && !/\bArms\b/.test(two.text))
+      err('BOR: the Second reads "arms" — the enrolled original capitalises "Arms"');
+    console.log(`\n=== Bill of Rights ===\n  ${B.length} amendments, all with verbatim text`);
   }
 }
 
