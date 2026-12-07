@@ -23,4 +23,10 @@ const TRAINING = [
   { name:"Blue to Gold \u2014 Law Enforcement Training", url:"https://bluetogold.com/trainings/",
     summary:"National legal-training provider (Spokane, Washington) specializing in search and seizure, case law updates, and constitutional policing. Officers can buy individual seats directly \u2014 no agency account required \u2014 in in-person and live-online courses (Advanced Search & Seizure, Advanced Traffic Stops, Advanced Criminal Investigations, Bulletproof Report Writing, Certified Search & Seizure Instructor), take self-paced courses through Blue to Gold University, and attend free weekly webinars. A Texas-specific Search & Seizure Survival Guide is available. TCOLE NOTE: Blue to Gold is a national provider and does not advertise blanket TCOLE credit \u2014 eligibility varies by course and by how the training is hosted and reported. Confirm TCOLE credit and the reporting arrangement with Blue to Gold and your training coordinator before counting a course toward your cycle.",
     kw:"blue to gold bandiero search seizure case law legal training webinar traffic stops report writing cssi instructor national out of state" },
+  {
+    "name": "TDCAA — Texas District & County Attorneys Association (Books & Manuals)",
+    "url": "https://www.tdcaa.com/books/",
+    "summary": "Legal reference and professional development resources for Texas peace officers and prosecutors. The TDCAA book catalog includes Criminal Laws of Texas, Penal Laws of Texas, Code of Criminal Procedure, the Offense Report Manual, and other practice manuals. Visit the official catalog for current editions, pricing, and ordering information. This listing is a reference resource, not a TCOLE-credit course.",
+    "kw": "tdcaa texas district county attorneys association books bookstore publications legal reference manuals criminal laws penal code code of criminal procedure offense report manual warrants legislative updates"
+  },
 ];
